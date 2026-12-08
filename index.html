@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ATS Resume Builder AI — Gerador de Currículo Inteligente</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Biblioteca PDF.js para leitura de currículos antigos -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script>
         pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
@@ -14,6 +13,16 @@
         @media print {
             body { background: white !important; margin: 0 !important; padding: 0 !important; }
             .no-print { display: none !important; }
+            /* Bloqueia impressão se não estiver pago */
+            body:not(.pago-liberado) #preview-container { display: none !important; }
+            body:not(.pago-liberado)::after {
+                content: "Conclua o pagamento via Pix na plataforma para liberar a impressão vetorial do currículo.";
+                display: block;
+                padding: 40px;
+                font-family: Arial, sans-serif;
+                font-size: 16pt;
+                text-align: center;
+            }
             #preview-container { width: 100% !important; max-width: 100% !important; box-shadow: none !important; margin: 0 !important; padding: 0 !important; }
             #resume-sheet { box-shadow: none !important; border: none !important; padding: 0 !important; margin: 0 !important; width: 100% !important; }
             @page { size: A4; margin: 15mm; }
@@ -47,7 +56,6 @@
             <p class="text-xs text-slate-400">Importação de PDF • Otimização Gemini • Exportação Vetorial</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-            <!-- Input oculto para upload de PDF -->
             <input type="file" id="upload-pdf" accept=".pdf" class="hidden" onchange="importarPDF(event)">
             <button onclick="document.getElementById('upload-pdf').click()" id="btn-import-pdf" class="text-xs bg-indigo-600 hover:bg-indigo-500 text-white font-semibold px-3 py-2 rounded transition flex items-center gap-1.5 cursor-pointer">
                 📄 Importar PDF Antigo
@@ -58,8 +66,8 @@
             <button onclick="limparDados()" class="text-xs bg-slate-800 hover:bg-red-900/50 text-slate-300 px-3 py-2 rounded border border-slate-700 transition">
                 Limpar
             </button>
-            <button onclick="window.print()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm px-5 py-2 rounded shadow transition cursor-pointer">
-                Baixar PDF (ATS)
+            <button onclick="iniciarCheckoutPix()" id="btn-download-pdf" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm px-5 py-2 rounded shadow transition cursor-pointer">
+                Baixar PDF (ATS) — R$ 14,90
             </button>
         </div>
     </header>
@@ -89,12 +97,10 @@
                     <span id="ai-kw-status" class="text-[11px] text-slate-400">Análise padrão ativa</span>
                 </div>
 
-                <!-- Barra de Progresso -->
                 <div class="w-full bg-slate-200 h-2.5 rounded-full mt-3 overflow-hidden">
                     <div id="ats-progress" class="bg-emerald-500 h-2.5 transition-all duration-300" style="width: 0%"></div>
                 </div>
 
-                <!-- Palavras-chave faltantes -->
                 <div id="missing-keywords-box" class="mt-3 hidden">
                     <p class="text-xs font-semibold text-amber-700 mb-1.5">Termos da vaga ausentes (clique para adicionar):</p>
                     <div id="missing-keywords-list" class="flex flex-wrap gap-1.5"></div>
@@ -204,6 +210,32 @@
 
     </main>
 
+    <!-- Modal Checkout Pix -->
+    <div id="modal-pix" class="fixed inset-0 bg-black/70 hidden items-center justify-center z-50 p-4 no-print">
+        <div class="bg-white rounded-xl max-w-sm w-full p-6 shadow-2xl text-center space-y-4">
+            <div class="flex justify-between items-center border-b pb-3">
+                <h3 class="font-bold text-slate-900">Liberar Download PDF (ATS)</h3>
+                <button onclick="fecharModalPix()" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+            </div>
+            
+            <p class="text-xs text-slate-600">Escaneie o QR Code abaixo ou copie o código Pix. A liberação do PDF vetorial ocorre automaticamente em segundos.</p>
+            
+            <div id="pix-loading" class="py-8 text-sm text-slate-500 flex flex-col items-center gap-2">
+                <span class="loader"></span>
+                <span>Gerando QR Code Pix...</span>
+            </div>
+            
+            <div id="pix-conteudo" class="hidden space-y-3">
+                <img id="pix-img" src="" alt="QR Code Pix" class="w-48 h-48 mx-auto border rounded-lg p-1">
+                <div class="flex gap-1">
+                    <input type="text" id="pix-copia-cola" readonly class="w-full text-xs p-2 border rounded bg-slate-50 text-slate-600">
+                    <button onclick="copiarCodigoPix()" class="bg-slate-900 text-white text-xs px-3 py-2 rounded font-semibold hover:bg-slate-700">Copiar</button>
+                </div>
+                <p class="text-xs font-semibold text-emerald-600 animate-pulse">● Aguardando confirmação do pagamento...</p>
+            </div>
+        </div>
+    </div>
+
     <script>
         let estado = {
             nome: '', cargo: '', local: '', telefone: '', email: '', link: '',
@@ -213,6 +245,7 @@
         };
 
         let aiExtractedKeywords = [];
+        let intervaloVerificacao = null;
 
         const stopwords = new Set([
             'para', 'com', 'que', 'dos', 'das', 'nos', 'nas', 'uma', 'uns', 'umas', 'por', 'mais',
@@ -224,6 +257,9 @@
         ]);
 
         window.onload = () => {
+            if (localStorage.getItem('ats_pdf_pago') === 'true') {
+                liberarInterfacePaga();
+            }
             const salvo = localStorage.getItem('ats_resume_mvp');
             if (salvo) {
                 estado = JSON.parse(salvo);
@@ -235,52 +271,96 @@
             atualizarCurriculo();
         };
 
-        // --- COMUNICAÇÃO SEGURA COM O BACKEND (/api/gemini) ---
-        async function chamarIA(systemPrompt, userPrompt, isJson = false) {
-            // Tenta chamar o backend seguro da Vercel primeiro
-            try {
-                const response = await fetch('/api/gemini', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ systemPrompt, userPrompt, isJson })
-                });
-
-                if (response.ok) {
-                    const data = await response.json();
-                    return data.text;
-                }
-            } catch (err) {
-                console.warn('Backend /api/gemini indisponível localmente, tentando fallback local...');
-            }
-
-            // Fallback apenas para testes locais abrindo o arquivo HTML sem servidor
-            let localKey = localStorage.getItem('gemini_api_key');
-            if (!localKey) {
-                localKey = prompt('Modo Teste Local: Cole sua API Key do Google AI Studio (em produção na Vercel isso será automático):');
-                if (localKey) localStorage.setItem('gemini_api_key', localKey.trim());
-                else throw new Error('API Key necessária para testar localmente.');
-            }
-
-            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${localKey}`;
-            const generationConfig = { temperature: 0.3 };
-            if (isJson) generationConfig.responseMimeType = "application/json";
-
-            const resLocal = await fetch(url, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    systemInstruction: { parts: [{ text: systemPrompt }] },
-                    contents: [{ parts: [{ text: userPrompt }] }],
-                    generationConfig
-                })
-            });
-
-            if (!resLocal.ok) throw new Error('Falha na requisição à API Gemini.');
-            const dataLocal = await resLocal.json();
-            return dataLocal.candidates[0].content.parts[0].text;
+        function liberarInterfacePaga() {
+            document.body.classList.add('pago-liberado');
+            const btn = document.getElementById('btn-download-pdf');
+            if (btn) btn.innerText = 'Baixar PDF (ATS) — Liberado ✓';
         }
 
-        // --- IMPORTADOR DE CURRÍCULO ANTIGO (PDF -> JSON -> FORMULÁRIO) ---
+        // --- FLUXO DE PAGAMENTO PIX ---
+        async function iniciarCheckoutPix() {
+            if (localStorage.getItem('ats_pdf_pago') === 'true') {
+                window.print();
+                return;
+            }
+
+            const modal = document.getElementById('modal-pix');
+            const loading = document.getElementById('pix-loading');
+            const conteudo = document.getElementById('pix-conteudo');
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            loading.classList.remove('hidden');
+            conteudo.classList.add('hidden');
+
+            try {
+                const res = await fetch('/api/criar-pix', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email: estado.email, valor: 14.90 })
+                });
+                const dados = await res.json();
+
+                if (!res.ok) throw new Error(dados.error || 'Erro ao comunicar com servidor Pix');
+
+                document.getElementById('pix-img').src = `data:image/png;base64,${dados.qr_code_base64}`;
+                document.getElementById('pix-copia-cola').value = dados.qr_code;
+
+                loading.classList.add('hidden');
+                conteudo.classList.remove('hidden');
+
+                intervaloVerificacao = setInterval(async () => {
+                    try {
+                        const check = await fetch(`/api/verificar-pix?id=${dados.id}`);
+                        const statusData = await check.json();
+
+                        if (statusData.status === 'approved') {
+                            clearInterval(intervaloVerificacao);
+                            localStorage.setItem('ats_pdf_pago', 'true');
+                            liberarInterfacePaga();
+                            fecharModalPix();
+                            setTimeout(() => window.print(), 400);
+                        }
+                    } catch (e) {
+                        console.error('Erro ao checar status Pix:', e);
+                    }
+                }, 3000);
+
+            } catch (err) {
+                alert('Erro ao iniciar pagamento: ' + err.message);
+                fecharModalPix();
+            }
+        }
+
+        function fecharModalPix() {
+            clearInterval(intervaloVerificacao);
+            document.getElementById('modal-pix').classList.add('hidden');
+            document.getElementById('modal-pix').classList.remove('flex');
+        }
+
+        function copiarCodigoPix() {
+            const input = document.getElementById('pix-copia-cola');
+            input.select();
+            navigator.clipboard.writeText(input.value);
+            alert('Código Pix Copia e Cola copiado!');
+        }
+
+        // --- COMUNICAÇÃO SEGURA COM O BACKEND (/api/gemini) ---
+        async function chamarIA(systemPrompt, userPrompt, isJson = false) {
+            const response = await fetch('/api/gemini', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ systemPrompt, userPrompt, isJson })
+            });
+
+            const data = await response.json();
+            if (!response.ok) {
+                throw new Error(data.error || 'Erro ao processar requisição na IA.');
+            }
+            return data.text;
+        }
+
+        // --- IMPORTADOR DE CURRÍCULO ANTIGO ---
         async function importarPDF(event) {
             const file = event.target.files[0];
             if (!file) return;
@@ -291,7 +371,6 @@
             btn.disabled = true;
 
             try {
-                // 1. Extrai texto do PDF via PDF.js
                 const arrayBuffer = await file.arrayBuffer();
                 const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
                 let textoBruto = '';
@@ -304,35 +383,22 @@
                 }
 
                 if (!textoBruto.trim()) {
-                    throw new Error('Não foi possível extrair texto deste PDF (pode ser uma imagem escaneada).');
+                    throw new Error('Não foi possível extrair texto deste PDF.');
                 }
 
                 btn.innerHTML = '<span class="loader"></span> Estruturando com IA...';
 
-                // 2. Envia o texto bruto para o Gemini organizar no formato exato do nosso app
                 const systemPrompt = `Você é um parser de currículos especialista em RH. Extraia os dados do texto bruto de currículo fornecido e retorne ESTRITAMENTE um objeto JSON válido com esta estrutura exata:
                 {
-                    "nome": "",
-                    "cargo": "",
-                    "local": "",
-                    "telefone": "",
-                    "email": "",
-                    "link": "",
-                    "resumo": "",
-                    "habilidades": "lista separada por vírgulas",
-                    "experiencias": [
-                        { "cargo": "", "empresa": "", "periodo": "", "descricao": "bullet points iniciados com - " }
-                    ],
-                    "formacoes": [
-                        { "curso": "", "instituicao": "", "periodo": "" }
-                    ]
-                }
-                Se algum campo não existir no texto, deixe como string vazia "".`;
+                    "nome": "", "cargo": "", "local": "", "telefone": "", "email": "", "link": "",
+                    "resumo": "", "habilidades": "lista separada por vírgulas",
+                    "experiencias": [{ "cargo": "", "empresa": "", "periodo": "", "descricao": "bullet points iniciados com - " }],
+                    "formacoes": [{ "curso": "", "instituicao": "", "periodo": "" }]
+                }`;
 
                 const jsonStr = await chamarIA(systemPrompt, textoBruto, true);
                 const dadosExtraidos = JSON.parse(jsonStr);
 
-                // 3. Atualiza o estado e a interface
                 estado = {
                     nome: dadosExtraidos.nome || '',
                     cargo: dadosExtraidos.cargo || '',
@@ -348,18 +414,17 @@
 
                 preencherFormularios();
                 atualizarCurriculo();
-                alert('Currículo importado e convertido para o formato ATS com sucesso!');
+                alert('Currículo importado com sucesso!');
 
             } catch (e) {
                 alert('Erro ao importar PDF: ' + e.message);
             } finally {
                 btn.innerHTML = originalHtml;
                 btn.disabled = false;
-                event.target.value = ''; // Reseta input
+                event.target.value = '';
             }
         }
 
-        // --- FUNÇÃO IA 1: EXTRAIR PALAVRAS-CHAVE SEMÂNTICAS ---
         async function extrairKeywordsIA() {
             const vagaTexto = document.getElementById('job-description').value.trim();
             if (!vagaTexto) {
@@ -388,7 +453,6 @@
             }
         }
 
-        // --- FUNÇÃO IA 2: GERAR RESUMO ---
         async function gerarResumoIA() {
             const btn = document.getElementById('btn-ai-resumo');
             const originalHtml = btn.innerHTML;
@@ -411,7 +475,6 @@
             }
         }
 
-        // --- FUNÇÃO IA 3: OTIMIZAR EXPERIÊNCIA ---
         async function otimizarExperienciaIA(index) {
             const exp = estado.experiencias[index];
             if (!exp.descricao.trim() && !exp.cargo.trim()) {
@@ -441,7 +504,6 @@
             }
         }
 
-        // --- RENDERIZAÇÃO E LÓGICA DE FORMULÁRIO ---
         function preencherFormularios() {
             document.getElementById('input-nome').value = estado.nome || '';
             document.getElementById('input-cargo').value = estado.cargo || '';
