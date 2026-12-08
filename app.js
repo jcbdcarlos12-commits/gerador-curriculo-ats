@@ -185,12 +185,15 @@ async function chamarIA(promptTexto) {
     }
 }
 
-document.getElementById('btn-config-ia').addEventListener('click', () => {
-    const atual = localStorage.getItem('gemini_api_key') || '';
-    const nova = prompt('Cole sua Chave da API Google Gemini (ou deixe em branco para usar o motor inteligente local):', atual);
-    if (nova !== null) {
-        localStorage.setItem('gemini_api_key', nova.trim());
-        alert(nova.trim() ? 'Chave API Gemini salva com sucesso!' : 'Modo inteligente local ativado.');
+document.addEventListener('keydown', (e) => {
+    if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        const atual = localStorage.getItem('gemini_api_key') || '';
+        const nova = prompt('Admin — Cole sua Chave da API Google Gemini (ou deixe em branco para modo local):', atual);
+        if (nova !== null) {
+            localStorage.setItem('gemini_api_key', nova.trim());
+            alert(nova.trim() ? 'Chave API Gemini salva com sucesso!' : 'Modo inteligente local ativado.');
+        }
     }
 });
 
