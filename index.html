@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ATS Resume Builder AI — Currículo Otimizado</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0f172a;
+            color: #e2e8f0;
+        }
+        .a4-sheet {
+            width: 210mm;
+            min-height: 297mm;
+            background: #ffffff;
+            color: #111827;
+            padding: 16mm 18mm;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.4);
+            margin: 0 auto;
+            box-sizing: border-box;
+        }
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #folha-a4, #folha-a4 * {
+                visibility: visible;
+            }
+            #folha-a4 {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 210mm;
+                min-height: auto;
+                padding: 12mm 15mm;
+                box-shadow: none;
+                margin: 0;
+            }
+            @page {
+                size: A4;
+                margin: 0;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- BARRA SUPERIOR -->
+    <header class="bg-slate-900 border-b border-slate-800 px-6 py-3 flex flex-wrap items-center justify-between gap-4 sticky top-0 z-30">
+        <div class="flex items-center gap-3">
+            <span class="bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-xs font-bold px-2.5 py-1 rounded">ATS-AI</span>
+            <div>
+                <h1 class="text-white font-bold text-base leading-tight">Currículo Otimizado</h1>
+                <p class="text-slate-400 text-xs">Importação de PDF • Otimização Gemini • Exportação Vetorial</p>
+            </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+            <label class="cursor-pointer bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-3.5 py-2 rounded-lg transition flex items-center gap-1.5">
+                <span>📄 Importar PDF Antigo</span>
+                <input type="file" id="input-pdf" accept="application/pdf" class="hidden">
+            </label>
+            <button type="button" id="btn-exemplo" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-medium px-3 py-2 rounded-lg transition">
+                Exemplo
+            </button>
+            <button type="button" id="btn-limpar" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-medium px-3 py-2 rounded-lg transition">
+                Limpar
+            </button>
+            <button type="button" id="btn-baixar-pdf" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs px-4 py-2 rounded-lg transition shadow-lg shadow-emerald-500/20">
+                Baixar PDF (ATS) — R$ 5,90
+            </button>
+        </div>
+    </header>
+
+    <!-- ÁREA PRINCIPAL DIVIDIDA -->
+    <main class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 p-6 max-w-[1600px] w-full mx-auto">
+
+        <!-- COLUNA ESQUERDA: EDITOR -->
+        <section class="lg:col-span-5 space-y-5 overflow-y-auto max-h-[calc(100vh-96px)] pr-2">
+
+            <!-- 1. SCANNER DE VAGA -->
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300">1. Scanner de Vaga (Match ATS)</h2>
+                    <span id="badge-ats" class="text-[11px] bg-slate-800 text-slate-400 px-2.5 py-0.5 rounded-full">Aguardando vaga...</span>
+                </div>
+                <p class="text-xs text-slate-400">Cole a descrição da vaga. Use a IA para extrair os requisitos técnicos exatos que o robô procura.</p>
+                <textarea id="vaga-texto" rows="3" placeholder="Cole aqui os requisitos e responsabilidades da vaga..." class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-xs text-slate-200 focus:outline-none focus:border-indigo-500"></textarea>
+                <div class="flex items-center justify-between gap-2">
+                    <button type="button" id="btn-extrair-vaga" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition">
+                        ✨ Extrair Palavras-Chave com IA
+                    </button>
+                    <span id="status-vaga" class="text-[11px] text-slate-400">Análise padrão ativa</span>
+                </div>
+                <div id="keywords-container" class="flex flex-wrap gap-1.5 pt-1"></div>
+            </div>
+
+            <!-- 2. CABEÇALHO E CONTATO -->
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
+                <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300">2. Cabeçalho e Contato</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-[11px] text-slate-400 mb-1">Nome Completo</label>
+                        <input type="text" id="campo-nome" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] text-slate-400 mb-1">Cargo Alvo</label>
+                        <input type="text" id="campo-cargo" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] text-slate-400 mb-1">Cidade / Estado</label>
+                        <input type="text" id="campo-cidade" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] text-slate-400 mb-1">Telefone / WhatsApp</label>
+                        <input type="text" id="campo-telefone" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] text-slate-400 mb-1">E-mail</label>
+                        <input type="email" id="campo-email" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] text-slate-400 mb-1">LinkedIn / Portfólio</label>
+                        <input type="text" id="campo-link" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white">
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. RESUMO PROFISSIONAL -->
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300">3. Resumo Profissional</h2>
+                    <button type="button" id="btn-melhorar-resumo" class="bg-slate-800 hover:bg-slate-700 text-indigo-400 border border-slate-700 text-[11px] font-semibold px-2.5 py-1 rounded-lg transition">
+                        ✨ Gerar / Melhorar com IA
+                    </button>
+                </div>
+                <textarea id="campo-resumo" rows="4" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-xs text-slate-200 leading-relaxed"></textarea>
+            </div>
+
+            <!-- 4. EXPERIÊNCIA PROFISSIONAL -->
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300">4. Experiência Profissional</h2>
+                    <button type="button" id="btn-add-exp" class="bg-slate-800 hover:bg-slate-700 text-emerald-400 border border-slate-700 text-[11px] font-semibold px-2.5 py-1 rounded-lg transition">
+                        + Adicionar
+                    </button>
+                </div>
+                <div id="lista-experiencias" class="space-y-3"></div>
+            </div>
+
+            <!-- 5. FORMAÇÃO ACADÊMICA -->
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300">5. Formação Acadêmica</h2>
+                    <button type="button" id="btn-add-edu" class="bg-slate-800 hover:bg-slate-700 text-emerald-400 border border-slate-700 text-[11px] font-semibold px-2.5 py-1 rounded-lg transition">
+                        + Adicionar
+                    </button>
+                </div>
+                <div id="lista-formacoes" class="space-y-3"></div>
+            </div>
+
+            <!-- 6. HABILIDADES -->
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
+                <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300">6. Habilidades Técnicas e Competências</h2>
+                <textarea id="campo-habilidades" rows="2" placeholder="Separe por vírgulas (ex: Excel Avançado, Power BI, Gestão de Equipes...)" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-xs text-slate-200"></textarea>
+            </div>
+
+        </section>
+
+        <!-- COLUNA DIREITA: PREVIEW A4 -->
+        <section class="lg:col-span-7 overflow-auto max-h-[calc(100vh-96px)] bg-slate-950/60 border border-slate-800/80 rounded-xl p-6 flex justify-center items-start">
+            <div id="folha-a4" class="a4-sheet">
+                <header class="border-b-2 border-slate-900 pb-3 mb-4">
+                    <h1 id="prev-nome" class="text-2xl font-bold uppercase tracking-tight text-slate-950">SEU NOME COMPLETO</h1>
+                    <p id="prev-cargo" class="text-sm font-semibold text-slate-700 mt-0.5">Cargo Alvo</p>
+                    <p id="prev-contato" class="text-xs text-slate-600 mt-1">Cidade/UF • Telefone • E-mail • LinkedIn</p>
+                </header>
+
+                <section id="sec-prev-resumo" class="mb-4">
+                    <h2 class="text-xs font-bold uppercase tracking-wider text-slate-900 border-b border-slate-300 pb-1 mb-2">Resumo Profissional</h2>
+                    <p id="prev-resumo" class="text-xs text-slate-800 leading-relaxed whitespace-pre-line"></p>
+                </section>
+
+                <section id="sec-prev-exp" class="mb-4">
+                    <h2 class="text-xs font-bold uppercase tracking-wider text-slate-900 border-b border-slate-300 pb-1 mb-2">Experiência Profissional</h2>
+                    <div id="prev-experiencias" class="space-y-3"></div>
+                </section>
+
+                <section id="sec-prev-edu" class="mb-4">
+                    <h2 class="text-xs font-bold uppercase tracking-wider text-slate-900 border-b border-slate-300 pb-1 mb-2">Formação Acadêmica</h2>
+                    <div id="prev-formacoes" class="space-y-2"></div>
+                </section>
+
+                <section id="sec-prev-hab">
+                    <h2 class="text-xs font-bold uppercase tracking-wider text-slate-900 border-b border-slate-300 pb-1 mb-2">Habilidades Técnicas e Competências</h2>
+                    <p id="prev-habilidades" class="text-xs text-slate-800 leading-relaxed"></p>
+                </section>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- MODAL DE PAGAMENTO PIX -->
+    <div id="modal-pix" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="bg-white text-slate-900 rounded-2xl max-w-md w-full p-6 shadow-2xl relative">
+            <button type="button" id="btn-fechar-modal" class="absolute top-4 right-4 text-slate-400 hover:text-slate-700 text-lg font-bold">✕</button>
+
+            <h3 class="text-lg font-bold text-slate-900">Liberar Download PDF (ATS)</h3>
+            <p class="text-xs text-slate-600 mt-1">
+                Escaneie o QR Code abaixo ou copie o código Pix (<strong>R$ 5,90</strong>). A liberação do PDF vetorial ocorre automaticamente em segundos.
+            </p>
+
+            <div id="pix-loading" class="py-10 flex flex-col items-center justify-center gap-3">
+                <div class="w-8 h-8 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin"></div>
+                <p class="text-xs text-slate-500 font-medium">Gerando QR Code Pix...</p>
+            </div>
+
+            <div id="pix-conteudo" class="hidden flex-col items-center mt-4 space-y-4">
+                <img id="pix-qr-img" src="" alt="QR Code Pix" class="w-48 h-48 border border-slate-200 rounded-lg p-2 bg-white">
+                <div class="w-full flex gap-2">
+                    <input type="text" id="pix-copia-cola" readonly class="flex-1 bg-slate-100 border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-700 font-mono">
+                    <button type="button" id="btn-copiar-pix" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-3.5 py-2 rounded-lg transition">
+                        Copiar
+                    </button>
+                </div>
+                <div class="flex items-center gap-2 text-xs text-emerald-600 font-medium">
+                    <span class="w-2 h-2 bg-emerald-500 rounded-full animate-ping"></span>
+                    <span>Aguardando confirmação do pagamento...</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        if (window.pdfjsLib) {
+            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        }
+
+        let experiencias = [];
+        let formacoes = [];
+        let palavrasChaveVaga = [];
+        let intervaloVerificacaoPix = null;
+
+        const dadosExemplo = {
+            nome: "Mariana Costa Oliveira",
+            cargo: "Analista de Inteligência Comercial e Trade Marketing",
+            cidade: "Vitória, ES",
+            telefone: "(27) 99888-7766",
+            email: "mariana.oliveira@email.com",
+            link: "linkedin.com/in/marianacosta",
+            resumo: "Profissional com 5 anos de experiência em inteligência comercial, análise de dados e execução de trade marketing no varejo. Especialista em estruturação de KPIs, dashboards em Power BI e otimização de mix de produtos no PDV.",
+            habilidades: "Power BI, Excel Avançado, Análise de Dados, Trade Marketing, KPIs, Gestão de Estoque, Sell-out, Negociação B2B, SQL",
+            experiencias: [
+                {
+                    cargo: "Analista Comercial Pleno",
+                    empresa: "Distribuidora Horizonte",
+                    periodo: "Mar/2023 - Atual",
+                    descricao: "• Desenvolvi dashboards automatizados em Power BI para acompanhamento diário de sell-out e ruptura no PDV.\n• Aumentei em 18% a positivação de produtos estratégicos na região metropolitana através de análise de giro.\n• Conduzi reuniões mensais de performance com a equipe de promotores e supervisores."
+                }
+            ],
+            formacoes: [
+                {
+                    curso: "Graduação em Gestão Comercial",
+                    instituicao: "Universidade Estácio",
+                    periodo: "Concluído em 2022"
+                }
+            ]
+        };
+
+        function verificarStatusPagamentoUI() {
+            const pago = localStorage.getItem('ats_pdf_pago') === 'true';
+            const btn = document.getElementById('btn-baixar-pdf');
+            if (pago) {
+                btn.textContent = 'Baixar PDF (ATS) — Liberado ✓';
+                btn.classList.remove('bg-emerald-500', 'hover:bg-emerald-400');
+                btn.classList.add('bg-sky-400', 'hover:bg-sky-300');
+            } else {
+                btn.textContent = 'Baixar PDF (ATS) — R$ 5,90';
+                btn.classList.add('bg-emerald-500', 'hover:bg-emerald-400');
+                btn.classList.remove('bg-sky-400', 'hover:bg-sky-300');
+            }
+        }
+
+        function atualizarPreview() {
+            const nome = document.getElementById('campo-nome').value.trim() || 'SEU NOME COMPLETO';
+            const cargo = document.getElementById('campo-cargo').value.trim() || 'Cargo Alvo';
+            const cidade = document.getElementById('campo-cidade').value.trim();
+            const telefone = document.getElementById('campo-telefone').value.trim();
+            const email = document.getElementById('campo-email').value.trim();
+            const link = document.getElementById('campo-link').value.trim();
+            const resumo = document.getElementById('campo-resumo').value.trim();
+            const habilidades = document.getElementById('campo-habilidades').value.trim();
+
+            document.getElementById('prev-nome').textContent = nome;
+            document.getElementById('prev-cargo').textContent = cargo;
+
+            const contatos = [cidade, telefone, email, link].filter(Boolean);
+            document.getElementById('prev-contato').textContent = contatos.length ? contatos.join(' • ') : 'Cidade/UF • Telefone • E-mail • LinkedIn';
+
+            document.getElementById('prev-resumo').textContent = resumo;
+            document.getElementById('sec-prev-resumo').style.display = resumo ? 'block' : 'none';
+
+            document.getElementById('prev-habilidades').textContent = habilidades;
+            document.getElementById('sec-prev-hab').style.display = habilidades ? 'block' : 'none';
+
+            const prevExpContainer = document.getElementById('prev-experiencias');
+            prevExpContainer.innerHTML = '';
+            experiencias.forEach(exp => {
+                if (!exp.cargo && !exp.empresa && !exp.descricao) return;
+                const div = document.createElement('div');
+
+                const header = document.createElement('div');
+                header.className = 'flex justify-between items-baseline text-xs font-bold text-slate-900';
+                const tituloSpan = document.createElement('span');
+                tituloSpan.textContent = [exp.cargo, exp.empresa].filter(Boolean).join(' | ');
+                const periodoSpan = document.createElement('span');
+                periodoSpan.className = 'text-[11px] font-normal text-slate-600';
+                periodoSpan.textContent = exp.periodo || '';
+                header.appendChild(tituloSpan);
+                header.appendChild(periodoSpan);
+
+                const desc = document.createElement('p');
+                desc.className = 'text-xs text-slate-800 leading-relaxed whitespace-pre-line mt-1';
+                desc.textContent = exp.descricao || '';
+
+                div.appendChild(header);
+                div.appendChild(desc);
+                prevExpContainer.appendChild(div);
+            });
+            document.getElementById('sec-prev-exp').style.display = prevExpContainer.children.length ? 'block' : 'none';
+
+            const prevEduContainer = document.getElementById('prev-formacoes');
+            prevEduContainer.innerHTML = '';
+            formacoes.forEach(edu => {
+                if (!edu.curso && !edu.instituicao) return;
+                const div = document.createElement('div');
+                div.className = 'flex justify-between items-baseline text-xs';
+
+                const left = document.createElement('span');
+                left.className = 'text-slate-900';
+                const strong = document.createElement('strong');
+                strong.textContent = edu.curso || '';
+                left.appendChild(strong);
+                if (edu.instituicao) {
+                    left.appendChild(document.createTextNode(' — ' + edu.instituicao));
+                }
+
+                const right = document.createElement('span');
+                right.className = 'text-[11px] text-slate-600';
+                right.textContent = edu.periodo || '';
+
+                div.appendChild(left);
+                div.appendChild(right);
+                prevEduContainer.appendChild(div);
+            });
+            document.getElementById('sec-prev-edu').style.display = prevEduContainer.children.length ? 'block' : 'none';
+
+            calcularScoreATS();
+        }
+
+        function renderizarExperiencias() {
+            const container = document.getElementById('lista-experiencias');
+            container.innerHTML = '';
+            experiencias.forEach((exp, idx) => {
+                const card = document.createElement('div');
+                card.className = 'bg-slate-950 border border-slate-800 rounded-lg p-3 space-y-2 relative';
+
+                const topRow = document.createElement('div');
+                topRow.className = 'flex justify-between items-center';
+                const label = document.createElement('span');
+                label.className = 'text-[11px] font-semibold text-slate-400';
+                label.textContent = `Experiência #${idx + 1}`;
+                const btnDel = document.createElement('button');
+                btnDel.type = 'button';
+                btnDel.className = 'text-[11px] text-rose-400 hover:text-rose-300';
+                btnDel.textContent = 'Remover';
+                btnDel.onclick = () => {
+                    experiencias.splice(idx, 1);
+                    renderizarExperiencias();
+                    atualizarPreview();
+                };
+                topRow.appendChild(label);
+                topRow.appendChild(btnDel);
+
+                const grid = document.createElement('div');
+                grid.className = 'grid grid-cols-1 sm:grid-cols-3 gap-2';
+
+                const inCargo = document.createElement('input');
+                inCargo.type = 'text';
+                inCargo.placeholder = 'Cargo';
+                inCargo.value = exp.cargo || '';
+                inCargo.className = 'bg-slate-900 border border-slate-800 rounded px-2.5 py-1.5 text-xs text-white';
+                inCargo.oninput = (e) => { experiencias[idx].cargo = e.target.value; atualizarPreview(); };
+
+                const inEmpresa = document.createElement('input');
+                inEmpresa.type = 'text';
+                inEmpresa.placeholder = 'Empresa';
+                inEmpresa.value = exp.empresa || '';
+                inEmpresa.className = 'bg-slate-900 border border-slate-800 rounded px-2.5 py-1.5 text-xs text-white';
+                inEmpresa.oninput = (e) => { experiencias[idx].empresa = e.target.value; atualizarPreview(); };
+
+                const inPeriodo = document.createElement('input');
+                inPeriodo.type = 'text';
+                inPeriodo.placeholder = 'Período (ex: 2022 - Atual)';
+                inPeriodo.value = exp.periodo || '';
+                inPeriodo.className = 'bg-slate-900 border border-slate-800 rounded px-2.5 py-1.5 text-xs text-white';
+                inPeriodo.oninput = (e) => { experiencias[idx].periodo = e.target.value; atualizarPreview(); };
+
+                grid.appendChild(inCargo);
+                grid.appendChild(inEmpresa);
+                grid.appendChild(inPeriodo);
+
+                const txtDesc = document.createElement('textarea');
+                txtDesc.rows = 3;
+                txtDesc.placeholder = 'Principais entregas e resultados com números...';
+                txtDesc.value = exp.descricao || '';
+                txtDesc.className = 'w-full bg-slate-900 border border-slate-800 rounded p-2 text-xs text-slate-200';
+                txtDesc.oninput = (e) => { experiencias[idx].descricao = e.target.value; atualizarPreview(); };
+
+                card.appendChild(topRow);
+                card.appendChild(grid);
+                card.appendChild(txtDesc);
+                container.appendChild(card);
+            });
+        }
+
+        function renderizarFormacoes() {
+            const container = document.getElementById('lista-formacoes');
+            container.innerHTML = '';
+            formacoes.forEach((edu, idx) => {
+                const card = document.createElement('div');
+                card.className = 'bg-slate-950 border border-slate-800 rounded-lg p-3 space-y-2';
+
+                const topRow = document.createElement('div');
+                topRow.className = 'flex justify-between items-center';
+                const label = document.createElement('span');
+                label.className = 'text-[11px] font-semibold text-slate-400';
+                label.textContent = `Formação #${idx + 1}`;
+                const btnDel = document.createElement('button');
+                btnDel.type = 'button';
+                btnDel.className = 'text-[11px] text-rose-400 hover:text-rose-300';
+                btnDel.textContent = 'Remover';
+                btnDel.onclick = () => {
+                    formacoes.splice(idx, 1);
+                    renderizarFormacoes();
+                    atualizarPreview();
+                };
+                topRow.appendChild(label);
+                topRow.appendChild(btnDel);
+
+                const grid = document.createElement('div');
+                grid.className = 'grid grid-cols-1 sm:grid-cols-3 gap-2';
+
+                const inCurso = document.createElement('input');
+                inCurso.type = 'text';
+                inCurso.placeholder = 'Curso / Grau';
+                inCurso.value = edu.curso || '';
+                inCurso.className = 'bg-slate-900 border border-slate-800 rounded px-2.5 py-1.5 text-xs text-white';
+                inCurso.oninput = (e) => { formacoes[idx].curso = e.target.value; atualizarPreview(); };
+
+                const inInst = document.createElement('input');
+                inInst.type = 'text';
+                inInst.placeholder = 'Instituição';
+                inInst.value = edu.instituicao || '';
+                inInst.className = 'bg-slate-900 border border-slate-800 rounded px-2.5 py-1.5 text-xs text-white';
+                inInst.oninput = (e) => { formacoes[idx].instituicao = e.target.value; atualizarPreview(); };
+
+                const inPer = document.createElement('input');
+                inPer.type = 'text';
+                inPer.placeholder = 'Status / Ano (ex: Cursando)';
+                inPer.value = edu.periodo || '';
+                inPer.className = 'bg-slate-900 border border-slate-800 rounded px-2.5 py-1.5 text-xs text-white';
+                inPer.oninput = (e) => { formacoes[idx].periodo = e.target.value; atualizarPreview(); };
+
+                grid.appendChild(inCurso);
+                grid.appendChild(inInst);
+                grid.appendChild(inPer);
+
+                card.appendChild(topRow);
+                card.appendChild(grid);
+                container.appendChild(card);
+            });
+        }
+
+        function carregarDados(dados) {
+            document.getElementById('campo-nome').value = dados.nome || '';
+            document.getElementById('campo-cargo').value = dados.cargo || '';
+            document.getElementById('campo-cidade').value = dados.cidade || '';
+            document.getElementById('campo-telefone').value = dados.telefone || '';
+            document.getElementById('campo-email').value = dados.email || '';
+            document.getElementById('campo-link').value = dados.link || '';
+            document.getElementById('campo-resumo').value = dados.resumo || '';
+            document.getElementById('campo-habilidades').value = dados.habilidades || '';
+            experiencias = JSON.parse(JSON.stringify(dados.experiencias || []));
+            formacoes = JSON.parse(JSON.stringify(dados.formacoes || []));
+            renderizarExperiencias();
+            renderizarFormacoes();
+            atualizarPreview();
+        }
+
+        function calcularScoreATS() {
+            const badge = document.getElementById('badge-ats');
+            if (!palavrasChaveVaga.length) {
+                badge.textContent = 'Aguardando vaga...';
+                badge.className = 'text-[11px] bg-slate-800 text-slate-400 px-2.5 py-0.5 rounded-full';
+                return;
+            }
+            const textoCurriculo = document.getElementById('folha-a4').innerText.toLowerCase();
+            let encontradas = 0;
+            const container = document.getElementById('keywords-container');
+            container.innerHTML = '';
+
+            palavrasChaveVaga.forEach(kw => {
+                const match = textoCurriculo.includes(kw.toLowerCase());
+                if (match) encontradas++;
+                const tag = document.createElement('span');
+                tag.textContent = (match ? '✓ ' : '+ ') + kw;
+                tag.className = match
+                    ? 'text-[11px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded'
+                    : 'text-[11px] bg-slate-800 text-slate-400 border border-slate-700 px-2 py-0.5 rounded cursor-pointer hover:border-indigo-500';
+                if (!match) {
+                    tag.title = 'Clique para adicionar às habilidades';
+                    tag.onclick = () => {
+                        const habInput = document.getElementById('campo-habilidades');
+                        habInput.value = habInput.value ? `${habInput.value}, ${kw}` : kw;
+                        atualizarPreview();
+                    };
+                }
+                container.appendChild(tag);
+            });
+
+            const pct = Math.round((encontradas / palavrasChaveVaga.length) * 100);
+            badge.textContent = `Match ATS: ${pct}%`;
+            badge.className = pct >= 70
+                ? 'text-[11px] bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-2.5 py-0.5 rounded-full font-bold'
+                : 'text-[11px] bg-amber-500/20 text-amber-400 border border-amber-500/30 px-2.5 py-0.5 rounded-full font-bold';
+        }
+
+        async function iniciarCheckoutPix() {
+            if (localStorage.getItem('ats_pdf_pago') === 'true') {
+                window.print();
+                return;
+            }
+
+            const modal = document.getElementById('modal-pix');
+            const loading = document.getElementById('pix-loading');
+            const conteudo = document.getElementById('pix-conteudo');
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            loading.classList.remove('hidden');
+            conteudo.classList.add('hidden');
+            conteudo.classList.remove('flex');
+
+            try {
+                const email = document.getElementById('campo-email').value.trim();
+                const res = await fetch('/api/criar-pix', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email })
+                });
+
+                const data = await res.json();
+                if (!res.ok) {
+                    throw new Error(data.error || 'Erro ao gerar cobrança Pix');
+                }
+
+                document.getElementById('pix-qr-img').src = `data:image/png;base64,${data.qr_code_base64}`;
+                document.getElementById('pix-copia-cola').value = data.qr_code;
+
+                loading.classList.add('hidden');
+                conteudo.classList.remove('hidden');
+                conteudo.classList.add('flex');
+
+                if (intervaloVerificacaoPix) clearInterval(intervaloVerificacaoPix);
+                intervaloVerificacaoPix = setInterval(async () => {
+                    try {
+                        const check = await fetch(`/api/verificar-pix?id=${data.id}`);
+                        const statusData = await check.json();
+                        if (statusData.status === 'approved') {
+                            clearInterval(intervaloVerificacaoPix);
+                            localStorage.setItem('ats_pdf_pago', 'true');
+                            verificarStatusPagamentoUI();
+                            fecharModalPix();
+                            setTimeout(() => window.print(), 300);
+                        }
+                    } catch (e) {
+                        console.error('Erro ao verificar status Pix:', e);
+                    }
+                }, 3000);
+
+            } catch (err) {
+                fecharModalPix();
+                alert('Erro ao iniciar pagamento: ' + err.message);
+            }
+        }
+
+        function fecharModalPix() {
+            const modal = document.getElementById('modal-pix');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            if (intervaloVerificacaoPix) clearInterval(intervaloVerificacaoPix);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            verificarStatusPagamentoUI();
+            carregarDados(dadosExemplo);
+
+            ['campo-nome', 'campo-cargo', 'campo-cidade', 'campo-telefone', 'campo-email', 'campo-link', 'campo-resumo', 'campo-habilidades'].forEach(id => {
+                document.getElementById(id).addEventListener('input', atualizarPreview);
+            });
+
+            document.getElementById('btn-add-exp').addEventListener('click', () => {
+                experiencias.
