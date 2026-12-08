@@ -39,7 +39,6 @@
             transform-origin: top center;
             transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
         }
-        /* Temas do Currículo */
         .a4-sheet.tema-executivo header { border-bottom-color: #0f172a; }
         .a4-sheet.tema-executivo h2 { color: #0f172a; border-bottom-color: #cbd5e1; }
 
@@ -144,4 +143,134 @@
                     <button type="button" onclick="mudarAba('aba-perfil', this)" class="tab-btn active py-2 px-2 rounded-lg transition-all truncate">1. Perfil & IA</button>
                     <button type="button" onclick="mudarAba('aba-exp', this)" class="tab-btn py-2 px-2 rounded-lg transition-all truncate">2. Experiência</button>
                     <button type="button" onclick="mudarAba('aba-edu', this)" class="tab-btn py-2 px-2 rounded-lg transition-all truncate">3. Formação</button>
-                    <button type="button" onclick="mudarAba('aba-vaga', this)"
+                    <button type="button" onclick="mudarAba('aba-vaga', this)" class="tab-btn py-2 px-2 rounded-lg transition-all truncate">4. Vaga ATS</button>
+                </div>
+            </div>
+
+            <!-- CONTEÚDO DAS ABAS -->
+            <div class="flex-1 overflow-y-auto p-5 space-y-5">
+
+                <!-- ABA 1: PERFIL, RESUMO E HABILIDADES -->
+                <div id="aba-perfil" class="aba-conteudo space-y-5">
+                    <div>
+                        <h2 class="text-sm font-display font-bold text-slate-900">Dados de Cabeçalho</h2>
+                        <p class="text-xs text-slate-500 mb-3">Informações principais lidas no topo pelo sistema de recrutamento.</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Nome Completo</label>
+                                <input type="text" id="campo-nome" placeholder="Ex: Jefferson Carlos" class="input-pro">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Cargo Alvo</label>
+                                <input type="text" id="campo-cargo" placeholder="Ex: Promotor de Vendas" class="input-pro">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Cidade / Estado</label>
+                                <input type="text" id="campo-cidade" placeholder="Ex: Serra, ES" class="input-pro">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Telefone / WhatsApp</label>
+                                <input type="text" id="campo-telefone" placeholder="(27) 99999-9999" class="input-pro">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-600 mb-1">E-mail</label>
+                                <input type="email" id="campo-email" placeholder="seuemail@exemplo.com" class="input-pro">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-600 mb-1">LinkedIn / Portfólio / CNH</label>
+                                <input type="text" id="campo-link" placeholder="linkedin.com/in/voce • CNH AB" class="input-pro">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="border-t border-slate-100 pt-4">
+                        <div class="flex items-center justify-between mb-2">
+                            <div>
+                                <h2 class="text-sm font-display font-bold text-slate-900">Resumo Profissional</h2>
+                                <p class="text-[11px] text-slate-500">Pitch direto de 3 a 4 linhas focado em impacto.</p>
+                            </div>
+                            <button type="button" id="btn-melhorar-resumo" class="bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold px-3 py-1.5 rounded-lg shadow-sm transition-all">✨ Otimizar com IA</button>
+                        </div>
+                        <textarea id="campo-resumo" rows="4" placeholder="Escreva um rascunho ou clique em 'Otimizar com IA' para gerar automaticamente..." class="input-pro"></textarea>
+                    </div>
+
+                    <div class="border-t border-slate-100 pt-4">
+                        <div class="flex items-center justify-between mb-2">
+                            <div>
+                                <h2 class="text-sm font-display font-bold text-slate-900">Competências & Ferramentas</h2>
+                                <p class="text-[11px] text-slate-500">Palavras-chave técnicas separadas por vírgula.</p>
+                            </div>
+                            <button type="button" id="btn-sugerir-hab" class="text-[11px] font-semibold text-indigo-600 hover:text-indigo-800">+ Sugerir da vaga</button>
+                        </div>
+                        <textarea id="campo-habilidades" rows="2" placeholder="Ex: Excel Avançado, Power BI, Gestão de Estoque, Negociação" class="input-pro"></textarea>
+                    </div>
+                </div>
+
+                <!-- ABA 2: EXPERIÊNCIA PROFISSIONAL -->
+                <div id="aba-exp" class="aba-conteudo hidden space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h2 class="text-sm font-display font-bold text-slate-900">Histórico Profissional</h2>
+                            <p class="text-xs text-slate-500">Ordene da experiência mais recente para a mais antiga.</p>
+                        </div>
+                        <button type="button" id="btn-add-exp" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-3 py-2 rounded-xl transition-all">+ Adicionar</button>
+                    </div>
+                    <div id="lista-experiencias" class="space-y-3"></div>
+                </div>
+
+                <!-- ABA 3: FORMAÇÃO E CERTIFICAÇÕES -->
+                <div id="aba-edu" class="aba-conteudo hidden space-y-6">
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h2 class="text-sm font-display font-bold text-slate-900">Formação Acadêmica</h2>
+                                <p class="text-xs text-slate-500">Graduação, tecnólogo ou ensino técnico.</p>
+                            </div>
+                            <button type="button" id="btn-add-edu" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-3 py-2 rounded-xl transition-all">+ Formação</button>
+                        </div>
+                        <div id="lista-formacoes" class="space-y-3"></div>
+                    </div>
+
+                    <div class="border-t border-slate-100 pt-5 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h2 class="text-sm font-display font-bold text-slate-900">Licenças e Certificações</h2>
+                                <p class="text-xs text-slate-500">Cursos complementares, certificações e habilitações.</p>
+                            </div>
+                            <button type="button" id="btn-add-cert" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-3 py-2 rounded-xl transition-all">+ Curso</button>
+                        </div>
+                        <div id="lista-certificacoes" class="space-y-3"></div>
+                    </div>
+                </div>
+
+                <!-- ABA 4: SCANNER DE VAGA ATS -->
+                <div id="aba-vaga" class="aba-conteudo hidden space-y-4">
+                    <div class="bg-indigo-50/70 border border-indigo-100 rounded-2xl p-4 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-display font-bold text-indigo-950">Analisador de Compatibilidade ATS</span>
+                            <span id="badge-ats" class="text-[11px] font-bold bg-white text-slate-700 border border-indigo-200 px-2.5 py-0.5 rounded-full">Score ATS: Aguardando vaga</span>
+                        </div>
+                        <p class="text-xs text-slate-600">Cole os requisitos da vaga para descobrir quais palavras-chave faltam no seu currículo.</p>
+                        <textarea id="vaga-texto" rows="5" placeholder="Cole aqui a descrição completa da vaga..." class="input-pro bg-white"></textarea>
+                        <div class="flex items-center justify-between">
+                            <button type="button" id="btn-extrair-vaga" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-4 py-2 rounded-xl shadow-sm transition-all">✨ Extrair Palavras-Chave</button>
+                            <span id="status-vaga" class="text-[11px] font-medium text-slate-500">Pronto para análise</span>
+                        </div>
+                    </div>
+                    <div id="keywords-container" class="flex flex-wrap gap-1.5"></div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- PAINEL DIREITO: ESTÚDIO DE PREVIEW -->
+        <section class="lg:col-span-7 studio-bg flex flex-col lg:h-[calc(100vh-61px)] overflow-hidden">
+
+            <!-- BARRA FLUTUANTE DE CONTROLO DO DOCUMENTO -->
+            <div class="bg-white/90 backdrop-blur-md border-b border-slate-200/80 px-4 py-2 flex flex-wrap items-center justify-between gap-2 shrink-0">
+                <div class="flex items-center gap-2">
+                    <span class="text-[11px] font-semibold text-slate-500">Estilo ATS:</span>
+                    <div class="inline-flex rounded-lg bg-slate-100 p-0.5 text-[11px] font-medium">
+                        <button type="button" onclick="mudarTema('tema-executivo', this)" class="tema-btn bg-white text-slate-900 shadow-sm px-2.5 py-1 rounded-md transition-all">Executivo</button>
+                        <button type="button" onclick="mudarTema('tema-tech', this)" class="tema-btn text-slate-600 hover:text-slate-900 px-2.5 py-1 rounded-md transition-all">Moderno</button>
+                        <button type="button" onclick="mudarTema('tema-editorial', this)" class="tema-btn text-slate-600 hover:text-slate-900 px
