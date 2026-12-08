@@ -10,7 +10,7 @@ export default async function handler(req, res) {
 
     try {
         const body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
-        const { email, valor } = body;
+        const { email } = body;
 
         const response = await fetch('https://api.mercadopago.com/v1/payments', {
             method: 'POST',
@@ -20,7 +20,7 @@ export default async function handler(req, res) {
                 'X-Idempotency-Key': `${Date.now()}-${Math.random()}`
             },
             body: JSON.stringify({
-                transaction_amount: Number(valor) || 1.00,
+                transaction_amount: 5.90,
                 description: 'Download Currículo Otimizado ATS (PDF Vetorial)',
                 payment_method_id: 'pix',
                 payer: {
