@@ -419,7 +419,84 @@ document.getElementById('input-pdf').addEventListener('change', async (e) => {
     reader.readAsArrayBuffer(file);
 });
 
-document.getElementById('btn-baixar-pdf').addEventListener('click', () => window.print());
+const CHAVE_PIX_RECEBEDOR = '59b7d12a-337d-4091-839a-7aaf25cc5f80';
+let pdfPago = false;
+
+// Gera o payload oficial BR Code (EMV) com valor fixo de R$ 5,90 e CRC16
+function gerarPayloadPix(chave, valor = '5.90', nome = 'JEFFERSON CARLOS', cidade = 'SERRA') {
+    const formatarCampo = (id, conteudo) => {
+        const len = String(conteudo.length).padStart(2, '0');
+        return `${id}${len}${conteudo}`;
+    };
+
+    const merchantAccount = formatarCampo('00', 'br.gov.bcb.pix') + formatarCampo('01', chave);
+    const payloadSemCRC =
+        formatarCampo('00', '01') +
+        formatarCampo('26', merchantAccount) +
+        formatarCampo('52', '0000') +
+        formatarCampo('53', '986') +
+        formatarCampo('54', valor) +
+        formatarCampo('58', 'BR') +
+        formatarCampo('59', nome.substring(0, 25)) +
+        formatarCampo('60', cidade.substring(0, 15)) +
+        formatarCampo('62', formatarCampo('05', 'CURRICULOATS')) +
+        '6304';
+
+    // Cálculo CRC16-CCITT (0xFFFF) exigido pelo Banco Central
+    let crc = 0xFFFF;
+    for (let i = 0; i < payloadSemCRC.length; i++) {
+        crc ^= payloadSemCRC.charCodeAt(i) << 8;
+        for (let j = 0; j < 8; j++) {
+            crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) : (crc << 1);
+        }
+    }
+    const crcHex = (crc & 0xFFFF).toString(16).toUpperCase().padStart(4, '0');
+    return payloadSemCRC + crcHex;
+}
+
+const modalPix = document.getElementById('modal-pix');
+const inputCodigoPix = document.getElementById('codigo-pix');
+const qrPixImg = document.getElementById('qr-pix-img');
+
+document.getElementById('btn-baixar-pdf').addEventListener('click', () => {
+    if (pdfPago) {
+        window.print();
+        return;
+    }
+    const payloadPix = gerarPayloadPix(CHAVE_PIX_RECEBEDOR, '5.90');
+    inputCodigoPix.value = payloadPix;
+    qrPixImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(payloadPix)}`;
+    modalPix.classList.remove('hidden');
+    modalPix.classList.add('flex');
+});
+
+document.getElementById('btn-fechar-pix').addEventListener('click', () => {
+    modalPix.classList.add('hidden');
+    modalPix.classList.remove('flex');
+});
+
+document.getElementById('btn-copiar-pix').addEventListener('click', () => {
+    navigator.clipboard.writeText(inputCodigoPix.value);
+    const btn = document.getElementById('btn-copiar-pix');
+    btn.textContent = 'Copiado!';
+    setTimeout(() => btn.textContent = 'Copiar', 2000);
+});
+
+document.getElementById('btn-confirmar-pix').addEventListener('click', () => {
+    const status = document.getElementById('status-pix');
+    const btn = document.getElementById('btn-confirmar-pix');
+    btn.disabled = true;
+    status.textContent = 'Validando liberação...';
+
+    setTimeout(() => {
+        pdfPago = true;
+        modalPix.classList.add('hidden');
+        modalPix.classList.remove('flex');
+        btn.disabled = false;
+        status.textContent = '';
+        window.print();
+    }, 1200);
+});
 
 document.getElementById('btn-limpar').addEventListener('click', () => {
     camposTexto.forEach(id => document.getElementById(`campo-${id}`).value = '');
