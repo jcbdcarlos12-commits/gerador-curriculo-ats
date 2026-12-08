@@ -3,26 +3,29 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Currículo Otimizado AI — Gerador ATS Profissional</title>
+    <title>Currículo Otimizado AI — Estúdio ATS</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
     <style>
         body {
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            background-color: #f8fafc;
+            background-color: #f1f5f9;
             color: #0f172a;
             -webkit-font-smoothing: antialiased;
         }
         h1, h2, h3, .font-display {
             font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
         }
-        .canvas-grid {
-            background-color: #eef2f6;
-            background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
-            background-size: 18px 18px;
+        .studio-bg {
+            background-color: #e2e8f0;
+            background-image:
+                radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.08) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(16, 185, 129, 0.07) 0px, transparent 50%),
+                radial-gradient(#94a3b8 0.85px, transparent 0.85px);
+            background-size: 100% 100%, 100% 100%, 20px 20px;
         }
         .a4-sheet {
             width: 210mm;
@@ -30,48 +33,51 @@
             background: #ffffff;
             color: #0f172a;
             padding: 16mm 18mm;
-            box-shadow: 0 20px 45px -12px rgba(15, 23, 42, 0.14), 0 4px 12px -2px rgba(15, 23, 42, 0.05);
-            border: 1px solid rgba(226, 232, 240, 0.9);
+            box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.22), 0 0 0 1px rgba(15, 23, 42, 0.05);
             margin: 0 auto;
             box-sizing: border-box;
-            transition: transform 0.2s ease;
+            transform-origin: top center;
+            transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
         }
-        .input-saas {
+        /* Temas do Currículo */
+        .a4-sheet.tema-executivo header { border-bottom-color: #0f172a; }
+        .a4-sheet.tema-executivo h2 { color: #0f172a; border-bottom-color: #cbd5e1; }
+
+        .a4-sheet.tema-tech header { border-bottom-color: #4338ca; }
+        .a4-sheet.tema-tech #prev-cargo { color: #4338ca; }
+        .a4-sheet.tema-tech h2 { color: #312e81; border-bottom-color: #c7d2fe; }
+
+        .a4-sheet.tema-editorial { font-family: 'Merriweather', Georgia, serif; }
+        .a4-sheet.tema-editorial h1, .a4-sheet.tema-editorial h2 { font-family: 'Merriweather', Georgia, serif; letter-spacing: 0.02em; }
+
+        .input-pro {
             width: 100%;
-            background-color: #ffffff;
+            background-color: #f8fafc;
             border: 1px solid #e2e8f0;
             border-radius: 0.625rem;
             padding: 0.55rem 0.75rem;
             font-size: 0.8125rem;
             color: #0f172a;
             transition: all 0.15s ease;
-            box-shadow: 0 1px 2px 0 rgba(15, 23, 42, 0.02);
         }
-        .input-saas::placeholder {
-            color: #94a3b8;
-        }
-        .input-saas:hover {
-            border-color: #cbd5e1;
-        }
-        .input-saas:focus {
+        .input-pro::placeholder { color: #94a3b8; }
+        .input-pro:hover { background-color: #ffffff; border-color: #cbd5e1; }
+        .input-pro:focus {
             outline: none;
-            border-color: #4f46e5;
-            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+            background-color: #ffffff;
+            border-color: #6366f1;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.14);
         }
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
+        .tab-btn.active {
+            background-color: #ffffff;
+            color: #0f172a;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
         }
-        ::-webkit-scrollbar-track {
-            background: transparent;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #cbd5e1;
-            border-radius: 9999px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #94a3b8;
-        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
         @media print {
             body * { visibility: hidden; }
             #folha-a4, #folha-a4 * { visibility: visible; }
@@ -85,251 +91,57 @@
                 box-shadow: none;
                 border: none;
                 margin: 0;
+                transform: scale(1) !important;
             }
             @page { size: A4; margin: 0; }
         }
     </style>
 </head>
-<body class="min-h-screen flex flex-col selection:bg-indigo-100 selection:text-indigo-900">
+<body class="lg:h-screen lg:overflow-hidden flex flex-col selection:bg-indigo-500 selection:text-white">
 
-    <!-- NAVBAR GLASSMORPHISM -->
-    <header class="bg-white/90 backdrop-blur-md border-b border-slate-200/80 px-5 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-4 sticky top-0 z-20">
-        <div class="flex items-center gap-3.5">
-            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 via-indigo-600 to-violet-600 text-white flex items-center justify-center font-display font-extrabold text-sm shadow-md shadow-indigo-500/20 ring-1 ring-inset ring-white/20">
-                ATS
+    <!-- TOPBAR ESCURA ESTILO ESTÚDIO SAAS -->
+    <header class="bg-[#0B0F19] text-white border-b border-slate-800 px-4 lg:px-6 py-3 flex flex-wrap items-center justify-between gap-3 shrink-0 z-30">
+        <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-500 via-violet-500 to-fuchsia-500 p-[1px] shadow-lg shadow-indigo-500/20">
+                <div class="w-full h-full bg-[#0B0F19] rounded-[11px] flex items-center justify-center font-display font-extrabold text-xs tracking-wider text-white">
+                    ATS
+                </div>
             </div>
             <div>
                 <div class="flex items-center gap-2">
-                    <h1 class="text-slate-900 font-display font-bold text-base tracking-tight">Currículo Otimizado AI</h1>
-                    <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100">PRO</span>
+                    <h1 class="font-display font-bold text-sm sm:text-base tracking-tight text-white">Currículo Otimizado AI</h1>
+                    <span class="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">Studio</span>
                 </div>
-                <p class="text-slate-500 text-xs">Estrutura aprovada por recrutadores • Exportação vetorial A4</p>
+                <p class="text-[11px] text-slate-400 hidden sm:block">Otimização semântica para algoritmos de triagem (Gupy, Kenoby, Workday)</p>
             </div>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-            <label class="cursor-pointer inline-flex items-center gap-1.5 bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200/90 text-xs font-semibold px-3.5 py-2 rounded-xl transition-all shadow-sm">
-                <svg class="w-3.5 h-3.5 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+            <label class="cursor-pointer inline-flex items-center gap-1.5 bg-slate-800/90 hover:bg-slate-800 text-slate-200 border border-slate-700 text-xs font-medium px-3 py-2 rounded-xl transition-all">
+                <svg class="w-3.5 h-3.5 text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
                 <span>Importar PDF</span>
                 <input type="file" id="input-pdf" accept="application/pdf" class="hidden">
             </label>
-            <button type="button" id="btn-exemplo" class="bg-white hover:bg-slate-50 text-slate-600 border border-slate-200/90 text-xs font-medium px-3 py-2 rounded-xl transition-all">Preencher Exemplo</button>
-            <button type="button" id="btn-limpar" class="bg-white hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 text-slate-600 border border-slate-200/90 text-xs font-medium px-3 py-2 rounded-xl transition-all">Limpar</button>
-            <button type="button" id="btn-baixar-pdf" class="inline-flex items-center gap-2 bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white font-semibold text-xs px-4 py-2.5 rounded-xl shadow-md shadow-slate-900/10 transition-all">
-                <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                <span>Baixar PDF (ATS)</span>
-                <span class="bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 px-1.5 py-0.5 rounded-md text-[11px] font-bold">R$ 5,90</span>
+            <button type="button" id="btn-exemplo" class="bg-slate-800/60 hover:bg-slate-800 text-slate-300 border border-slate-700/80 text-xs font-medium px-3 py-2 rounded-xl transition-all">Exemplo</button>
+            <button type="button" id="btn-limpar" class="bg-slate-800/60 hover:bg-rose-950/60 hover:text-rose-300 hover:border-rose-800 text-slate-300 border border-slate-700/80 text-xs font-medium px-3 py-2 rounded-xl transition-all">Limpar</button>
+            <button type="button" id="btn-baixar-pdf" class="inline-flex items-center gap-2 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-display font-bold text-xs px-4 py-2 rounded-xl shadow-lg shadow-emerald-500/20 transition-all">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                <span>Exportar PDF</span>
+                <span class="bg-slate-950/20 px-1.5 py-0.5 rounded text-[11px]">R$ 5,90</span>
             </button>
         </div>
     </header>
 
-    <!-- WORKSPACE PRINCIPAL -->
-    <main class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 max-w-[1680px] w-full mx-auto p-4 lg:p-6">
+    <!-- APP SHELL DIVIDIDO -->
+    <main class="flex-1 grid grid-cols-1 lg:grid-cols-12 overflow-hidden">
 
-        <!-- COLUNA ESQUERDA: EDITOR ESTRUTURADO -->
-        <section class="lg:col-span-5 space-y-4 overflow-y-auto lg:max-h-[calc(100vh-92px)] pr-1 pb-6">
+        <!-- PAINEL ESQUERDO: WORKSPACE COM ABAS -->
+        <section class="lg:col-span-5 bg-white border-r border-slate-200 flex flex-col lg:h-[calc(100vh-61px)]">
 
-            <!-- 1. SCANNER DE VAGA -->
-            <div class="bg-gradient-to-b from-indigo-50/70 to-white border border-indigo-200/70 rounded-2xl p-4 shadow-sm space-y-3">
-                <div class="flex items-center justify-between gap-2">
-                    <div class="flex items-center gap-2">
-                        <span class="w-5 h-5 rounded-md bg-indigo-600 text-white text-[11px] font-bold flex items-center justify-center">1</span>
-                        <span class="text-xs font-bold uppercase tracking-wider text-slate-800">Scanner de Vaga (Match ATS)</span>
-                    </div>
-                    <span id="badge-ats" class="text-[11px] font-semibold bg-white text-slate-600 border border-slate-200 px-2.5 py-0.5 rounded-full shadow-sm">Score ATS: Aguardando vaga</span>
-                </div>
-                <textarea id="vaga-texto" rows="3" placeholder="Cole aqui a descrição da vaga desejada para extrair as palavras-chave que os filtros de RH procuram..." class="input-saas"></textarea>
-                <div class="flex items-center justify-between gap-2">
-                    <button type="button" id="btn-extrair-vaga" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-3.5 py-2 rounded-xl shadow-sm shadow-indigo-600/20 transition-all">✨ Analisar Vaga com IA</button>
-                    <span id="status-vaga" class="text-[11px] font-medium text-slate-500">Pronto para análise</span>
-                </div>
-                <div id="keywords-container" class="flex flex-wrap gap-1.5 pt-0.5"></div>
-            </div>
-
-            <!-- 2. CABEÇALHO E CONTATO -->
-            <div class="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-sm space-y-3">
-                <div class="flex items-center gap-2 pb-1 border-b border-slate-100">
-                    <span class="w-5 h-5 rounded-md bg-slate-100 text-slate-700 text-[11px] font-bold flex items-center justify-center">2</span>
-                    <span class="text-xs font-bold uppercase tracking-wider text-slate-800">Cabeçalho e Contato</span>
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Nome Completo</label>
-                        <input type="text" id="campo-nome" placeholder="Ex: Jefferson Carlos" class="input-saas">
-                    </div>
-                    <div>
-                        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Cargo Alvo</label>
-                        <input type="text" id="campo-cargo" placeholder="Ex: Promotor de Vendas" class="input-saas">
-                    </div>
-                    <div>
-                        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Cidade / Estado</label>
-                        <input type="text" id="campo-cidade" placeholder="Ex: Serra, ES" class="input-saas">
-                    </div>
-                    <div>
-                        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Telefone / WhatsApp</label>
-                        <input type="text" id="campo-telefone" placeholder="(27) 99999-9999" class="input-saas">
-                    </div>
-                    <div>
-                        <label class="block text-[11px] font-semibold text-slate-600 mb-1">E-mail</label>
-                        <input type="email" id="campo-email" placeholder="seuemail@exemplo.com" class="input-saas">
-                    </div>
-                    <div>
-                        <label class="block text-[11px] font-semibold text-slate-600 mb-1">LinkedIn / Portfólio / CNH</label>
-                        <input type="text" id="campo-link" placeholder="linkedin.com/in/voce • CNH AB" class="input-saas">
-                    </div>
-                </div>
-            </div>
-
-            <!-- 3. RESUMO PROFISSIONAL -->
-            <div class="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-sm space-y-3">
-                <div class="flex items-center justify-between pb-1 border-b border-slate-100">
-                    <div class="flex items-center gap-2">
-                        <span class="w-5 h-5 rounded-md bg-slate-100 text-slate-700 text-[11px] font-bold flex items-center justify-center">3</span>
-                        <span class="text-xs font-bold uppercase tracking-wider text-slate-800">Resumo Profissional</span>
-                    </div>
-                    <button type="button" id="btn-melhorar-resumo" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200/80 text-[11px] font-semibold px-3 py-1 rounded-lg transition-all">✨ Gerar / Otimizar com IA</button>
-                </div>
-                <textarea id="campo-resumo" rows="3" placeholder="Escreva um resumo objetivo ou clique em 'Gerar / Otimizar com IA'..." class="input-saas"></textarea>
-            </div>
-
-            <!-- 4. EXPERIÊNCIA PROFISSIONAL -->
-            <div class="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-sm space-y-3">
-                <div class="flex items-center justify-between pb-1 border-b border-slate-100">
-                    <div class="flex items-center gap-2">
-                        <span class="w-5 h-5 rounded-md bg-slate-100 text-slate-700 text-[11px] font-bold flex items-center justify-center">4</span>
-                        <span class="text-xs font-bold uppercase tracking-wider text-slate-800">Experiência Profissional</span>
-                    </div>
-                    <button type="button" id="btn-add-exp" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 text-[11px] font-semibold px-3 py-1 rounded-lg transition-all">+ Adicionar Experiência</button>
-                </div>
-                <div id="lista-experiencias" class="space-y-3"></div>
-            </div>
-
-            <!-- 5. FORMAÇÃO ACADÊMICA -->
-            <div class="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-sm space-y-3">
-                <div class="flex items-center justify-between pb-1 border-b border-slate-100">
-                    <div class="flex items-center gap-2">
-                        <span class="w-5 h-5 rounded-md bg-slate-100 text-slate-700 text-[11px] font-bold flex items-center justify-center">5</span>
-                        <span class="text-xs font-bold uppercase tracking-wider text-slate-800">Formação Acadêmica</span>
-                    </div>
-                    <button type="button" id="btn-add-edu" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 text-[11px] font-semibold px-3 py-1 rounded-lg transition-all">+ Adicionar Formação</button>
-                </div>
-                <div id="lista-formacoes" class="space-y-3"></div>
-            </div>
-
-            <!-- 6. LICENÇAS E CERTIFICAÇÕES -->
-            <div class="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-sm space-y-3">
-                <div class="flex items-center justify-between pb-1 border-b border-slate-100">
-                    <div class="flex items-center gap-2">
-                        <span class="w-5 h-5 rounded-md bg-slate-100 text-slate-700 text-[11px] font-bold flex items-center justify-center">6</span>
-                        <span class="text-xs font-bold uppercase tracking-wider text-slate-800">Licenças e Certificações (Cursos)</span>
-                    </div>
-                    <button type="button" id="btn-add-cert" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 text-[11px] font-semibold px-3 py-1 rounded-lg transition-all">+ Adicionar Curso</button>
-                </div>
-                <div id="lista-certificacoes" class="space-y-3"></div>
-            </div>
-
-            <!-- 7. HABILIDADES -->
-            <div class="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-sm space-y-3">
-                <div class="flex items-center justify-between pb-1 border-b border-slate-100">
-                    <div class="flex items-center gap-2">
-                        <span class="w-5 h-5 rounded-md bg-slate-100 text-slate-700 text-[11px] font-bold flex items-center justify-center">7</span>
-                        <span class="text-xs font-bold uppercase tracking-wider text-slate-800">Habilidades Técnicas e Competências</span>
-                    </div>
-                    <button type="button" id="btn-sugerir-hab" class="text-[11px] font-semibold text-indigo-600 hover:text-indigo-800 hover:underline">+ Sugerir da vaga</button>
-                </div>
-                <textarea id="campo-habilidades" rows="2" placeholder="Separe por vírgula (ex: Excel Avançado, Power BI, Gestão de Estoque, Negociação)" class="input-saas"></textarea>
-            </div>
-        </section>
-
-        <!-- COLUNA DIREITA: MESA DE PREVIEW A4 -->
-        <section class="lg:col-span-7 canvas-grid border border-slate-200/90 rounded-2xl flex flex-col overflow-hidden lg:max-h-[calc(100vh-92px)]">
-            <!-- Barra superior da mesa de preview -->
-            <div class="bg-white/80 backdrop-blur-sm border-b border-slate-200/80 px-4 py-2 flex items-center justify-between text-[11px] text-slate-500">
-                <div class="flex items-center gap-2">
-                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                    <span class="font-medium text-slate-700">Pré-visualização A4 em tempo real</span>
-                </div>
-                <span class="hidden sm:inline font-medium text-slate-400">Formato 210 × 297 mm • Leitura 100% ATS</span>
-            </div>
-
-            <!-- Área de rolagem da folha -->
-            <div class="flex-1 overflow-auto p-6 lg:p-8 flex justify-center items-start">
-                <div id="folha-a4" class="a4-sheet">
-                    <header class="border-b-2 border-slate-900 pb-3.5 mb-4">
-                        <h1 id="prev-nome" class="text-2xl font-display font-extrabold uppercase tracking-tight text-slate-900">SEU NOME COMPLETO</h1>
-                        <p id="prev-cargo" class="text-sm font-semibold text-slate-700 mt-0.5">Cargo Alvo</p>
-                        <p id="prev-contato" class="text-xs text-slate-600 mt-1.5">Cidade/Estado  •  Telefone  •  E-mail  •  LinkedIn</p>
-                    </header>
-
-                    <section id="sec-prev-resumo" class="mb-4 hidden">
-                        <h2 class="text-xs font-display font-bold uppercase tracking-wider text-slate-900 border-b border-slate-300 pb-1 mb-2">Resumo Profissional</h2>
-                        <p id="prev-resumo" class="text-xs text-slate-800 leading-relaxed whitespace-pre-line"></p>
-                    </section>
-
-                    <section id="sec-prev-exp" class="mb-4 hidden">
-                        <h2 class="text-xs font-display font-bold uppercase tracking-wider text-slate-900 border-b border-slate-300 pb-1 mb-2">Experiência Profissional</h2>
-                        <div id="prev-lista-exp" class="space-y-3"></div>
-                    </section>
-
-                    <section id="sec-prev-edu" class="mb-4 hidden">
-                        <h2 class="text-xs font-display font-bold uppercase tracking-wider text-slate-900 border-b border-slate-300 pb-1 mb-2">Formação Acadêmica</h2>
-                        <div id="prev-lista-edu" class="space-y-2"></div>
-                    </section>
-
-                    <section id="sec-prev-cert" class="mb-4 hidden">
-                        <h2 class="text-xs font-display font-bold uppercase tracking-wider text-slate-900 border-b border-slate-300 pb-1 mb-2">Licenças e Certificações</h2>
-                        <div id="prev-lista-cert" class="space-y-1.5"></div>
-                    </section>
-
-                    <section id="sec-prev-hab" class="hidden">
-                        <h2 class="text-xs font-display font-bold uppercase tracking-wider text-slate-900 border-b border-slate-300 pb-1 mb-2">Habilidades Técnicas e Competências</h2>
-                        <p id="prev-habilidades" class="text-xs text-slate-800 leading-relaxed"></p>
-                    </section>
-                </div>
-            </div>
-        </section>
-    </main>
-
-    <!-- MODAL DE PAGAMENTO PIX PREMIUM -->
-    <div id="modal-pix" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
-        <div class="bg-white border border-slate-200 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
-            <div class="flex items-start justify-between border-b border-slate-100 pb-3.5">
-                <div>
-                    <span class="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full mb-1">Checkout Seguro • Pix</span>
-                    <h3 class="text-base font-display font-bold text-slate-900">Desbloquear PDF Vetorial (ATS)</h3>
-                    <p class="text-xs text-slate-500">Pagamento único • Liberação imediata após confirmação</p>
-                </div>
-                <button type="button" id="btn-fechar-pix" class="text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg w-7 h-7 flex items-center justify-center text-lg transition-colors">&times;</button>
-            </div>
-
-            <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3.5 flex items-center justify-between">
-                <div>
-                    <span class="block text-xs font-semibold text-slate-800">Currículo Otimizado A4 (PDF)</span>
-                    <span class="text-[11px] text-slate-500">Sem marca d'água • Pronto para envio</span>
-                </div>
-                <span class="text-lg font-display font-extrabold text-emerald-600">R$ 5,90</span>
-            </div>
-
-            <div class="flex flex-col items-center justify-center bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
-                <img id="qr-pix-img" src="" alt="QR Code Pix" class="w-44 h-44 object-contain">
-                <p class="text-[11px] text-slate-500 mt-2 text-center">Escaneie o QR Code no app do seu banco ou use o Pix Copia e Cola abaixo:</p>
-            </div>
-
-            <div class="space-y-1.5">
-                <label class="text-[11px] font-semibold text-slate-700">Pix Copia e Cola</label>
-                <div class="flex gap-2">
-                    <input type="text" id="codigo-pix" readonly class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-[11px] text-slate-700 font-mono">
-                    <button type="button" id="btn-copiar-pix" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-3.5 py-2 rounded-xl shrink-0 transition-colors">Copiar</button>
-                </div>
-            </div>
-
-            <button type="button" id="btn-confirmar-pix" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs py-3 rounded-xl shadow-md shadow-emerald-600/20 transition-all">
-                Já realizei o pagamento — Baixar PDF agora
-            </button>
-            <p id="status-pix" class="text-[11px] text-center text-slate-500"></p>
-        </div>
-    </div>
-
-    <script src="app.js"></script>
-</body>
-</html>
+            <!-- NAVEGAÇÃO SEGMENTADA (TABS) -->
+            <div class="p-3 border-b border-slate-100 bg-slate-50/70 shrink-0">
+                <div class="grid grid-cols-4 gap-1 bg-slate-200/70 p-1 rounded-xl text-[11px] font-semibold text-slate-600">
+                    <button type="button" onclick="mudarAba('aba-perfil', this)" class="tab-btn active py-2 px-2 rounded-lg transition-all truncate">1. Perfil & IA</button>
+                    <button type="button" onclick="mudarAba('aba-exp', this)" class="tab-btn py-2 px-2 rounded-lg transition-all truncate">2. Experiência</button>
+                    <button type="button" onclick="mudarAba('aba-edu', this)" class="tab-btn py-2 px-2 rounded-lg transition-all truncate">3. Formação</button>
+                    <button type="button" onclick="mudarAba('aba-vaga', this)"
