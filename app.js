@@ -1,5 +1,6 @@
 let experiencias = [];
 let formacoes = [];
+let certificacoes = [];
 let palavrasChaveVaga = [];
 const camposTexto = ['nome', 'cargo', 'cidade', 'telefone', 'email', 'link', 'resumo', 'habilidades'];
 
@@ -118,7 +119,40 @@ function atualizarPreview() {
     } else {
         secEdu.classList.add('hidden');
     }
+const secCert = document.getElementById('sec-prev-cert');
+    const prevListaCert = document.getElementById('prev-lista-cert');
+    prevListaCert.innerHTML = '';
+    const certValidas = certificacoes.filter(c => c.nome || c.emissor || c.ano);
+    if (certValidas.length > 0) {
+        secCert.classList.remove('hidden');
+        certValidas.forEach(cert => {
+            const div = document.createElement('div');
+            div.className = 'flex justify-between items-baseline';
 
+            const leftDiv = document.createElement('div');
+            const nomeSpan = document.createElement('span');
+            nomeSpan.className = 'text-xs font-bold text-slate-900';
+            nomeSpan.textContent = formatarTitulo(cert.nome) || 'Curso / Certificação';
+            leftDiv.appendChild(nomeSpan);
+
+            if (cert.emissor) {
+                const emissorSpan = document.createElement('span');
+                emissorSpan.className = 'text-xs text-slate-700';
+                emissorSpan.textContent = ` — ${formatarTitulo(cert.emissor)}`;
+                leftDiv.appendChild(emissorSpan);
+            }
+
+            const anoSpan = document.createElement('span');
+            anoSpan.className = 'text-[11px] font-medium text-slate-600';
+            anoSpan.textContent = cert.ano || '';
+
+            div.appendChild(leftDiv);
+            div.appendChild(anoSpan);
+            prevListaCert.appendChild(div);
+        });
+    } else {
+        secCert.classList.add('hidden');
+    }
     const secHab = document.getElementById('sec-prev-hab');
     if (habilidades) {
         secHab.classList.remove('hidden');
@@ -380,7 +414,42 @@ document.getElementById('btn-add-edu').addEventListener('click', () => {
     formacoes.push({ curso: '', instituicao: '', periodo: '' });
     renderizarFormacoes();
 });
+function renderizarCertificacoes() {
+    const container = document.getElementById('lista-certificacoes');
+    container.innerHTML = '';
+    certificacoes.forEach((cert, index) => {
+        const card = document.createElement('div');
+        card.className = 'bg-slate-50 border border-slate-200 rounded-lg p-3 space-y-2';
+        card.innerHTML = `
+            <div class="flex justify-between items-center">
+                <span class="text-[11px] font-bold text-slate-600">Curso / Certificação #${index + 1}</span>
+                <button type="button" onclick="removerCertificacao(${index})" class="text-[11px] font-medium text-rose-600 hover:text-rose-800">Remover</button>
+            </div>
+            <input type="text" placeholder="Nome do Curso ou Licença (ex: Informática Avançada)" value="${escaparHTML(cert.nome)}" oninput="atualizarCert(${index}, 'nome', this.value)" class="w-full bg-white border border-slate-300 rounded px-2.5 py-1.5 text-xs text-slate-900">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <input type="text" placeholder="Instituição Emissora (ex: Tecnocompy)" value="${escaparHTML(cert.emissor)}" oninput="atualizarCert(${index}, 'emissor', this.value)" class="bg-white border border-slate-300 rounded px-2.5 py-1.5 text-xs text-slate-900">
+                <input type="text" placeholder="Ano / Carga Horária (ex: 2015)" value="${escaparHTML(cert.ano)}" oninput="atualizarCert(${index}, 'ano', this.value)" class="bg-white border border-slate-300 rounded px-2.5 py-1.5 text-xs text-slate-900">
+            </div>
+        `;
+        container.appendChild(card);
+    });
+    atualizarPreview();
+}
 
+function atualizarCert(index, campo, valor) {
+    certificacoes[index][campo] = valor;
+    atualizarPreview();
+}
+
+function removerCertificacao(index) {
+    certificacoes.splice(index, 1);
+    renderizarCertificacoes();
+}
+
+document.getElementById('btn-add-cert').addEventListener('click', () => {
+    certificacoes.push({ nome: '', emissor: '', ano: '' });
+    renderizarCertificacoes();
+});
 camposTexto.forEach(id => {
     document.getElementById(`campo-${id}`).addEventListener('input', atualizarPreview);
 });
