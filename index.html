@@ -1,4 +1,176 @@
-<!-- COLUNA DIREITA: PREVIEW A4 -->
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ATS Resume Builder AI — Currículo Otimizado</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0f172a;
+            color: #e2e8f0;
+        }
+        .a4-sheet {
+            width: 210mm;
+            min-height: 297mm;
+            background: #ffffff;
+            color: #111827;
+            padding: 16mm 18mm;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.4);
+            margin: 0 auto;
+            box-sizing: border-box;
+        }
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #folha-a4, #folha-a4 * {
+                visibility: visible;
+            }
+            #folha-a4 {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 210mm;
+                min-height: auto;
+                padding: 12mm 15mm;
+                box-shadow: none;
+                margin: 0;
+            }
+            @page {
+                size: A4;
+                margin: 0;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- BARRA SUPERIOR -->
+    <header class="bg-slate-900 border-b border-slate-800 px-6 py-3 flex flex-wrap items-center justify-between gap-4 sticky top-0 z-30">
+        <div class="flex items-center gap-3">
+            <span class="bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-xs font-bold px-2.5 py-1 rounded">ATS-AI</span>
+            <div>
+                <h1 class="text-white font-bold text-base leading-tight">Currículo Otimizado</h1>
+                <p class="text-slate-400 text-xs">Importação de PDF • Otimização IA • Exportação Vetorial</p>
+            </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+            <label class="cursor-pointer bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-3.5 py-2 rounded-lg transition flex items-center gap-1.5">
+                <span>Importar PDF Antigo</span>
+                <input type="file" id="input-pdf" accept="application/pdf" class="hidden">
+            </label>
+            <button type="button" id="btn-exemplo" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-medium px-3 py-2 rounded-lg transition">
+                Exemplo
+            </button>
+            <button type="button" id="btn-limpar" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-medium px-3 py-2 rounded-lg transition">
+                Limpar
+            </button>
+            <button type="button" id="btn-baixar-pdf" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs px-4 py-2 rounded-lg transition shadow-lg shadow-emerald-500/20">
+                Baixar PDF (ATS) — R$ 5,90
+            </button>
+        </div>
+    </header>
+
+    <!-- ÁREA PRINCIPAL -->
+    <main class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 p-6 max-w-[1600px] w-full mx-auto">
+
+        <!-- COLUNA ESQUERDA: EDITOR -->
+        <section class="lg:col-span-5 space-y-5 overflow-y-auto max-h-[calc(100vh-96px)] pr-2">
+
+            <!-- 1. SCANNER DE VAGA -->
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300">1. Scanner de Vaga (Match ATS)</h2>
+                    <span id="badge-ats" class="text-[11px] bg-slate-800 text-slate-400 px-2.5 py-0.5 rounded-full">Aguardando vaga...</span>
+                </div>
+                <textarea id="vaga-texto" rows="3" placeholder="Cole aqui os requisitos e responsabilidades da vaga..." class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-xs text-slate-200 focus:outline-none focus:border-indigo-500"></textarea>
+                <div class="flex items-center justify-between gap-2">
+                    <button type="button" id="btn-extrair-vaga" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition">
+                        Extrair Palavras-Chave com IA
+                    </button>
+                    <span id="status-vaga" class="text-[11px] text-slate-400">Análise padrão ativa</span>
+                </div>
+                <div id="keywords-container" class="flex flex-wrap gap-1.5 pt-1"></div>
+            </div>
+
+            <!-- 2. CABEÇALHO E CONTATO -->
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
+                <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300">2. Cabeçalho e Contato</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-[11px] text-slate-400 mb-1">Nome Completo</label>
+                        <input type="text" id="campo-nome" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] text-slate-400 mb-1">Cargo Alvo</label>
+                        <input type="text" id="campo-cargo" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] text-slate-400 mb-1">Cidade / Estado</label>
+                        <input type="text" id="campo-cidade" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] text-slate-400 mb-1">Telefone / WhatsApp</label>
+                        <input type="text" id="campo-telefone" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] text-slate-400 mb-1">E-mail</label>
+                        <input type="email" id="campo-email" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] text-slate-400 mb-1">LinkedIn / Portfólio</label>
+                        <input type="text" id="campo-link" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white">
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. RESUMO PROFISSIONAL -->
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300">3. Resumo Profissional</h2>
+                    <button type="button" id="btn-melhorar-resumo" class="bg-slate-800 hover:bg-slate-700 text-indigo-400 border border-slate-700 text-[11px] font-semibold px-2.5 py-1 rounded-lg transition">
+                        Gerar / Melhorar com IA
+                    </button>
+                </div>
+                <textarea id="campo-resumo" rows="4" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-xs text-slate-200 leading-relaxed"></textarea>
+            </div>
+
+            <!-- 4. EXPERIÊNCIA PROFISSIONAL -->
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300">4. Experiência Profissional</h2>
+                    <button type="button" id="btn-add-exp" class="bg-slate-800 hover:bg-slate-700 text-emerald-400 border border-slate-700 text-[11px] font-semibold px-2.5 py-1 rounded-lg transition cursor-pointer">
+                        + Adicionar
+                    </button>
+                </div>
+                <div id="lista-experiencias" class="space-y-3"></div>
+            </div>
+
+            <!-- 5. FORMAÇÃO ACADÊMICA -->
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300">5. Formação Acadêmica</h2>
+                    <button type="button" id="btn-add-edu" class="bg-slate-800 hover:bg-slate-700 text-emerald-400 border border-slate-700 text-[11px] font-semibold px-2.5 py-1 rounded-lg transition cursor-pointer">
+                        + Adicionar
+                    </button>
+                </div>
+                <div id="lista-formacoes" class="space-y-3"></div>
+            </div>
+
+            <!-- 6. HABILIDADES -->
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
+                <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300">6. Habilidades Técnicas e Competências</h2>
+                <textarea id="campo-habilidades" rows="2" placeholder="Separe por vírgulas (ex: Excel Avançado, Power BI, Gestão de Equipes...)" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-xs text-slate-200"></textarea>
+            </div>
+
+        </section>
+
+        <!-- COLUNA DIREITA: PREVIEW A4 -->
         <section class="lg:col-span-7 overflow-auto bg-slate-950/60 border border-slate-800 rounded-xl p-6 flex justify-center items-start max-h-[calc(100vh-96px)]">
             <div id="folha-a4" class="a4-sheet">
                 <!-- Cabeçalho do Currículo -->
@@ -37,14 +209,10 @@
     </main>
 
     <script>
-        // Estado da aplicação
         let experiencias = [];
         let formacoes = [];
-
-        // Referências principais
         const camposTexto = ['nome', 'cargo', 'cidade', 'telefone', 'email', 'link', 'resumo', 'habilidades'];
 
-        // Atualiza a folha A4 em tempo real
         function atualizarPreview() {
             const nome = document.getElementById('campo-nome').value.trim();
             const cargo = document.getElementById('campo-cargo').value.trim();
@@ -63,7 +231,6 @@
                 ? contatos.join('  •  ')
                 : 'Cidade/Estado  •  Telefone  •  E-mail  •  LinkedIn/Portfólio';
 
-            // Resumo
             const secResumo = document.getElementById('sec-prev-resumo');
             if (resumo) {
                 secResumo.classList.remove('hidden');
@@ -72,11 +239,175 @@
                 secResumo.classList.add('hidden');
             }
 
-            // Experiências
             const secExp = document.getElementById('sec-prev-exp');
             const prevListaExp = document.getElementById('prev-lista-exp');
             prevListaExp.innerHTML = '';
             const expValidas = experiencias.filter(e => e.cargo || e.empresa || e.periodo || e.descricao);
             if (expValidas.length > 0) {
                 secExp.classList.remove('hidden');
-                expValidas.forEach
+                expValidas.forEach(exp => {
+                    const div = document.createElement('div');
+                    div.innerHTML = `
+                        <div class="flex justify-between items-baseline">
+                            <span class="text-xs font-bold text-slate-900">${exp.cargo || 'Cargo'} ${exp.empresa ? '— ' + exp.empresa : ''}</span>
+                            <span class="text-[11px] font-medium text-slate-600">${exp.periodo || ''}</span>
+                        </div>
+                        ${exp.descricao ? `<p class="text-xs text-slate-700 mt-1 leading-relaxed whitespace-pre-line">${exp.descricao}</p>` : ''}
+                    `;
+                    prevListaExp.appendChild(div);
+                });
+            } else {
+                secExp.classList.add('hidden');
+            }
+
+            const secEdu = document.getElementById('sec-prev-edu');
+            const prevListaEdu = document.getElementById('prev-lista-edu');
+            prevListaEdu.innerHTML = '';
+            const eduValidas = formacoes.filter(f => f.curso || f.instituicao || f.periodo);
+            if (eduValidas.length > 0) {
+                secEdu.classList.remove('hidden');
+                eduValidas.forEach(edu => {
+                    const div = document.createElement('div');
+                    div.className = 'flex justify-between items-baseline';
+                    div.innerHTML = `
+                        <div>
+                            <span class="text-xs font-bold text-slate-900">${edu.curso || 'Curso'}</span>
+                            ${edu.instituicao ? `<span class="text-xs text-slate-700"> — ${edu.instituicao}</span>` : ''}
+                        </div>
+                        <span class="text-[11px] font-medium text-slate-600">${edu.periodo || ''}</span>
+                    `;
+                    prevListaEdu.appendChild(div);
+                });
+            } else {
+                secEdu.classList.add('hidden');
+            }
+
+            const secHab = document.getElementById('sec-prev-hab');
+            if (habilidades) {
+                secHab.classList.remove('hidden');
+                document.getElementById('prev-habilidades').textContent = habilidades;
+            } else {
+                secHab.classList.add('hidden');
+            }
+        }
+
+        function renderizarExperiencias() {
+            const container = document.getElementById('lista-experiencias');
+            container.innerHTML = '';
+            experiencias.forEach((exp, index) => {
+                const card = document.createElement('div');
+                card.className = 'bg-slate-950 border border-slate-800 rounded-lg p-3 space-y-2';
+                card.innerHTML = `
+                    <div class="flex justify-between items-center">
+                        <span class="text-[11px] font-semibold text-slate-400">Experiência #${index + 1}</span>
+                        <button type="button" onclick="removerExperiencia(${index})" class="text-[11px] text-rose-400 hover:text-rose-300">Remover</button>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <input type="text" placeholder="Cargo" value="${exp.cargo}" oninput="atualizarExp(${index}, 'cargo', this.value)" class="bg-slate-900 border border-slate-800 rounded px-2.5 py-1.5 text-xs text-white">
+                        <input type="text" placeholder="Empresa" value="${exp.empresa}" oninput="atualizarExp(${index}, 'empresa', this.value)" class="bg-slate-900 border border-slate-800 rounded px-2.5 py-1.5 text-xs text-white">
+                    </div>
+                    <input type="text" placeholder="Período (ex: Jan/2024 – Atual)" value="${exp.periodo}" oninput="atualizarExp(${index}, 'periodo', this.value)" class="w-full bg-slate-900 border border-slate-800 rounded px-2.5 py-1.5 text-xs text-white">
+                    <textarea rows="3" placeholder="Principais atividades e resultados..." oninput="atualizarExp(${index}, 'descricao', this.value)" class="w-full bg-slate-900 border border-slate-800 rounded p-2 text-xs text-slate-200">${exp.descricao}</textarea>
+                `;
+                container.appendChild(card);
+            });
+            atualizarPreview();
+        }
+
+        function atualizarExp(index, campo, valor) {
+            experiencias[index][campo] = valor;
+            atualizarPreview();
+        }
+
+        function removerExperiencia(index) {
+            experiencias.splice(index, 1);
+            renderizarExperiencias();
+        }
+
+        function renderizarFormacoes() {
+            const container = document.getElementById('lista-formacoes');
+            container.innerHTML = '';
+            formacoes.forEach((edu, index) => {
+                const card = document.createElement('div');
+                card.className = 'bg-slate-950 border border-slate-800 rounded-lg p-3 space-y-2';
+                card.innerHTML = `
+                    <div class="flex justify-between items-center">
+                        <span class="text-[11px] font-semibold text-slate-400">Formação #${index + 1}</span>
+                        <button type="button" onclick="removerFormacao(${index})" class="text-[11px] text-rose-400 hover:text-rose-300">Remover</button>
+                    </div>
+                    <input type="text" placeholder="Curso / Grau (ex: Gestão Comercial)" value="${edu.curso}" oninput="atualizarEdu(${index}, 'curso', this.value)" class="w-full bg-slate-900 border border-slate-800 rounded px-2.5 py-1.5 text-xs text-white">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <input type="text" placeholder="Instituição" value="${edu.instituicao}" oninput="atualizarEdu(${index}, 'instituicao', this.value)" class="bg-slate-900 border border-slate-800 rounded px-2.5 py-1.5 text-xs text-white">
+                        <input type="text" placeholder="Status / Período (ex: Cursando)" value="${edu.periodo}" oninput="atualizarEdu(${index}, 'periodo', this.value)" class="bg-slate-900 border border-slate-800 rounded px-2.5 py-1.5 text-xs text-white">
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+            atualizarPreview();
+        }
+
+        function atualizarEdu(index, campo, valor) {
+            formacoes[index][campo] = valor;
+            atualizarPreview();
+        }
+
+        function removerFormacao(index) {
+            formacoes.splice(index, 1);
+            renderizarFormacoes();
+        }
+
+        document.getElementById('btn-add-exp').addEventListener('click', () => {
+            experiencias.push({ cargo: '', empresa: '', periodo: '', descricao: '' });
+            renderizarExperiencias();
+        });
+
+        document.getElementById('btn-add-edu').addEventListener('click', () => {
+            formacoes.push({ curso: '', instituicao: '', periodo: '' });
+            renderizarFormacoes();
+        });
+
+        camposTexto.forEach(id => {
+            document.getElementById(`campo-${id}`).addEventListener('input', atualizarPreview);
+        });
+
+        document.getElementById('btn-limpar').addEventListener('click', () => {
+            camposTexto.forEach(id => document.getElementById(`campo-${id}`).value = '');
+            experiencias = [];
+            formacoes = [];
+            renderizarExperiencias();
+            renderizarFormacoes();
+        });
+
+        document.getElementById('btn-exemplo').addEventListener('click', () => {
+            document.getElementById('campo-nome').value = 'Mariana Silva Souza';
+            document.getElementById('campo-cargo').value = 'Analista Comercial & Operações';
+            document.getElementById('campo-cidade').value = 'Vitória, ES';
+            document.getElementById('campo-telefone').value = '(27) 99999-0000';
+            document.getElementById('campo-email').value = 'mariana.silva@email.com';
+            document.getElementById('campo-link').value = 'linkedin.com/in/marianasilva';
+            document.getElementById('campo-resumo').value = 'Profissional com experiência em operação comercial, execução no ponto de venda, controle de indicadores e atendimento consultivo, com foco em aumento de giro e eficiência operacional.';
+            document.getElementById('campo-habilidades').value = 'Excel Avançado, Power BI, Gestão de Estoque, Negociação Comercial, Atendimento ao Cliente';
+
+            experiencias = [
+                {
+                    cargo: 'Analista Comercial',
+                    empresa: 'Distribuidora Horizonte',
+                    periodo: 'Mar/2023 – Atual',
+                    descricao: '• Gestão de carteira de clientes B2B e acompanhamento de metas mensais.\n• Análise de giro de produtos e relatórios de desempenho em Excel e Power BI.'
+                }
+            ];
+            formacoes = [
+                {
+                    curso: 'Tecnólogo em Gestão Comercial',
+                    instituicao: 'Estácio',
+                    periodo: 'Cursando'
+                }
+            ];
+            renderizarExperiencias();
+            renderizarFormacoes();
+        });
+
+        atualizarPreview();
+    </script>
+</body>
+</html>
